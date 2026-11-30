@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>nasuri 配置</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>body{margin:0}[hidden]{display:none!important}*{box-sizing:border-box}</style>
+<style>
+/* 上に病棟の帯とタブ、下に1画面ずつ。病床は「病室の箱にベッドが横に並ぶ」形 */
+:root{
+  --bg:#F4F4F5; --panel:#FFFFFF; --ink:#18181B; --sub:#6B6B73; --line:#E4E4E7; --soft:#EFEFF1; --btn:#E7E7EA;
+  --accent:#1670CF; --accent-soft:#E3F0FC; --f:#B92D4A; --m:#1F56B8;
+  --warn:#B4541A; --warn-soft:#FBEBDD; --bad:#B3261E; --bad-soft:#FBE4E2; --ok:#1D7A4E; --ok-soft:#E1F3E9;
+  --night:#5B5B66; --ake:#DCDCE0; --off:#EFEFF1;
+  --font:"Inter","Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{display:grid;grid-template-columns:176px minmax(0,1fr);align-items:start;max-width:1400px;margin:0 auto}
+.side{position:sticky;top:env(safe-area-inset-top,0px);padding-block:22px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:8px;display:flex;flex-direction:column;gap:20px}
+.side nav{display:flex;flex-direction:column;gap:4px}
+.mi{border:0;background:none;border-radius:12px;padding:11px 12px;display:flex;align-items:center;gap:10px;font-weight:500;text-align:left;min-height:44px}
+.mi svg{width:20px;height:20px;flex:none}
+.mi span{white-space:nowrap}
+.mi{gap:8px!important;padding-left:10px!important;padding-right:10px!important}
+.mi.on{background:var(--ink);color:#fff;font-weight:700}
+.main{min-width:0;padding-block:22px 40px;padding-left:12px;padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+h1{font-size:26px;margin:0;font-weight:700;letter-spacing:-.02em}
+.ph{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.cf{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.cf>div:first-child{flex:1;min-width:220px}
+.cv{min-width:72px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.brand{font-size:18px;font-weight:700;letter-spacing:-.01em;padding:0 10px}
+.ward{font-weight:500}
+.date{color:var(--sub)}
+.demo{margin-left:auto;background:var(--warn-soft);color:var(--warn);font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding-bottom:2px}
+.navg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.navl{font-size:12px;font-weight:700;color:var(--sub)}
+.tab{border:0;background:var(--btn);border-radius:12px;padding:9px 16px;font-weight:500;min-height:42px}
+.tab.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+.msg{background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-weight:500}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:var(--panel);border:1px solid transparent;border-radius:16px;padding:10px 16px;display:flex;flex-direction:column;min-width:108px}
+.pill b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.pill span{font-size:12px;color:var(--sub)}
+.pill.bad{background:var(--bad-soft);border-color:var(--bad)} .pill.bad b{color:var(--bad)}
+.pill.ok{background:var(--ok-soft);border-color:var(--ok)} .pill.ok b{color:var(--ok)}
+.card{background:var(--panel);border-radius:20px;padding:20px}
+h2{font-size:20px;margin:0 0 4px;font-weight:700;letter-spacing:-.01em}
+.hint{color:var(--sub);font-size:13px;margin:0}
+.btn{border:0;background:var(--btn);border-radius:14px;padding:11px 18px;font-weight:500;min-height:46px}
+.btn.pri{background:var(--ink);color:#fff}
+.btn.sm{padding:5px 12px;min-height:32px;font-size:13px;font-weight:500;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:default}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;background:var(--btn);border-radius:14px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:11px;padding:8px 18px;font-weight:500;min-height:40px}
+.seg button.on{background:var(--ink);color:#fff;font-weight:700}
+/* 病床 */
+.scroll{overflow-x:auto}
+.map{min-width:923px;display:flex;flex-direction:column;gap:18px}
+.rrow{display:flex;gap:12px;align-items:stretch}
+.room{border-radius:14px;background:var(--soft);padding:6px;display:flex;flex-direction:column;gap:4px}
+.rno{text-align:center;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.rno small{font-weight:400;color:var(--sub);font-size:11px;margin-left:4px}
+.beds{display:flex;gap:5px}
+.bed{position:relative;width:37px;min-height:128px;border:0;background:var(--panel);border-radius:9px;padding:16px 0 4px;display:flex;flex-direction:column;align-items:center;gap:1px}
+.bed.on{outline:3px solid var(--accent);outline-offset:-1px}
+.bed.empty{background:#DCEBEA;justify-content:center;color:var(--sub);font-size:12px}
+.dp{font-size:11px;color:var(--sub)}
+.nm{writing-mode:vertical-rl;text-orientation:upright;font-size:18px;font-weight:700;letter-spacing:1px;height:44px;line-height:1.1}
+.bed.f .nm{color:var(--f)} .bed.m .nm{color:var(--m)}
+.mk{font-size:11px;white-space:nowrap}
+.ag{font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums}
+.ac{display:flex;gap:2px;margin-top:2px}
+.ac i{width:6px;height:5px;border-radius:1px;background:var(--line)}
+.a1 i:nth-child(-n+1),.a2 i:nth-child(-n+2),.a3 i:nth-child(-n+3){background:var(--sub)}
+.a4 i{background:var(--bad)}
+.tg{position:absolute;top:0;left:0;right:0;font-size:10px;font-weight:700;text-align:center;border-radius:9px 9px 0 0;background:var(--warn);color:#fff;line-height:15px}
+.tg.t1{background:var(--warn-soft);color:var(--warn)}
+.station{flex:1;border:1px dashed var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--sub);margin-top:10px}
+.legend b{font-weight:700}
+.lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.lists ul{margin:6px 0 0;padding-left:18px}
+/* 引き出し */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(360px,100%);background:var(--panel);border-radius:24px 0 0 24px;box-shadow:-8px 0 32px rgba(24,24,27,.14);padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) 16px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;z-index:20}
+.drawer h3{margin:0;font-size:20px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld>span{font-size:12px;font-weight:700;color:var(--sub)}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:0;background:var(--soft);border-radius:12px;padding:9px 14px;min-height:42px;font-weight:500}
+.opt.on{background:var(--ink);color:#fff;font-weight:700}
+select{font:inherit;padding:11px 12px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);min-height:42px}
+/* 受け持ち */
+.ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.nc{border-radius:18px;background:var(--panel);display:flex;flex-direction:column;min-width:0}
+.nh{border:0;background:none;text-align:left;padding:14px 16px 6px;display:flex;flex-direction:column;gap:4px;border-radius:18px 18px 0 0}
+.nc.tgt .nh{background:var(--accent-soft)}
+.nh .l1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.nh b{font-size:16px}
+.nh small{color:var(--sub)}
+.ld{font-variant-numeric:tabular-nums;font-weight:700}
+.lb{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}
+.lb i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.nc.over .lb i{background:var(--bad)} .nc.over .ld{color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;padding:6px 14px 8px}
+.chip{border:1px solid transparent;background:var(--soft);border-radius:9px;padding:4px 7px;font-size:13px;display:inline-flex;gap:5px;align-items:center;min-height:32px}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip .w{font-weight:700;font-variant-numeric:tabular-nums}
+.chip.h4{border-color:var(--bad)}
+.nf{padding:0 14px 14px;margin-top:auto}
+/* 勤務表 */
+.tbl{border-collapse:separate;border-spacing:0;font-size:13px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center;padding:0;height:30px;min-width:29px}
+.tbl th{background:var(--soft);font-weight:500}
+.tbl .nmc{position:sticky;left:0;background:var(--panel);text-align:left;padding:0 8px;min-width:132px;white-space:nowrap;z-index:2;border-left:1px solid var(--line)}
+.tbl thead .nmc,.tbl tfoot .nmc{background:var(--soft)}
+.tbl thead th{border-top:1px solid var(--line)}
+.tbl .we{color:var(--bad)} .tbl .td{background:var(--accent-soft)}
+.tbl td button{border:0;background:none;width:100%;height:29px;padding:0;font-weight:500}
+.c-日{background:var(--panel)} .c-夜{background:var(--night)} .c-夜 button{color:#fff}
+.c-明{background:var(--ake)} .c-休{background:var(--off)} .c-休 button{color:var(--sub)}
+.c-有{background:var(--ok-soft)} .c-有 button{color:var(--ok)}
+.tbl td.wish button{font-weight:700;color:var(--accent)}
+.tbl td.v{box-shadow:inset 0 0 0 2px var(--bad)}
+.tbl td.fx{opacity:.8}
+.tbl tfoot td{font-weight:700;background:var(--panel);font-size:12px}
+.tbl tfoot td.short{background:var(--bad);color:#fff}
+.tbl tfoot td.none{color:var(--sub);font-weight:400}
+.tbl small{color:var(--sub);font-weight:400}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-radius:24px 24px 0 0;box-shadow:0 -8px 32px rgba(24,24,27,.16);padding:14px max(16px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;gap:10px;align-items:center;z-index:20}
+.vl{margin:6px 0 0;padding-left:18px}
+.kc.warn{background:#FDEBD8;color:#B4590F}
+.lists .ft{min-width:0}.lists .ft th,.lists .ft td{white-space:nowrap}
+/* 看護師の画面 */
+.phone{max-width:460px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:14px}
+.steps{display:flex;gap:6px}
+.steps span{flex:1;text-align:center;padding:8px;border-radius:99px;background:var(--soft);color:var(--sub);font-size:13px;font-weight:700}
+.steps span.on{background:var(--ink);color:#fff}
+.shot{border:2px dashed var(--line);border-radius:16px;padding:14px;background:var(--soft);display:flex;flex-direction:column;gap:8px}
+.karte{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;font-size:13px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.karte span{color:var(--sub)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center}
+.kv>span{font-size:13px;color:var(--sub);font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .wd{text-align:center;font-size:12px;color:var(--sub);font-weight:700}
+.cal button{border:0;background:var(--soft);border-radius:12px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums}
+.cal button small{font-size:11px;font-weight:500;color:var(--sub)}
+.cal button.on{background:var(--ink);color:#fff} .cal button.on small{color:#fff}
+.cal button:disabled{opacity:.45;cursor:default}
+.side{min-height:100dvh;box-sizing:border-box}
+.sl{font-size:11px;font-weight:700;color:var(--sub);padding:0 12px;margin-top:10px}
+.mi .bd{margin-left:auto;background:var(--btn);color:var(--ink);font-size:11px;font-weight:700;border-radius:8px;padding:1px 7px;font-variant-numeric:tabular-nums}
+.mi.on .bd{background:#3F3F46;color:#fff}
+.scard{margin-top:auto;background:var(--panel);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub)}
+.scard b{color:var(--ink);font-size:13px}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.crumb{color:var(--sub)} .crumb b{color:var(--ink);font-weight:500}
+.search{flex:1;max-width:340px;margin:0 auto}
+.search input{border:0;background:var(--panel);border-radius:12px;padding:10px 14px;font:inherit;color:var(--ink);width:100%;min-height:42px}
+.user{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500}
+.av{width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+.ct{font-size:12px;font-weight:700;background:var(--btn);border-radius:8px;padding:2px 8px;margin-left:10px;vertical-align:middle;letter-spacing:0;font-variant-numeric:tabular-nums}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:var(--panel);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.kh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;font-weight:500}
+.ki{width:28px;height:28px;border-radius:9px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.ki svg{width:16px;height:16px}
+.kc{margin-left:auto;font-size:11px;font-weight:700;border-radius:8px;padding:2px 7px;background:var(--ok-soft);color:var(--ok);white-space:nowrap}
+.kc.bad{background:var(--bad-soft);color:var(--bad)} .kc.neu{background:var(--soft);color:var(--sub)}
+.kv2{font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.kv2 small{font-size:14px;color:var(--sub);font-weight:500;letter-spacing:0}
+.kf{background:var(--soft);border-radius:10px;padding:7px 10px;font-size:12px;color:var(--sub)}
+.tabs{display:inline-flex;flex-wrap:wrap;background:var(--btn);border-radius:14px;padding:3px;gap:2px;align-self:flex-start}
+.tabs button{border:0;background:transparent;border-radius:11px;padding:8px 14px;font-weight:500;min-height:38px;font-size:14px}
+.tabs button.on{background:var(--ink);color:#fff;font-weight:700}
+.bed.dim{opacity:.2}
+.nt2{width:100%;border-collapse:collapse;min-width:880px}
+.nt2 th{font-size:12px;color:var(--sub);font-weight:500;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.nt2 td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.nt2 tbody tr:last-child td{border-bottom:0}
+.nr.drop td{background:var(--accent-soft)}
+.nr.off{opacity:.6}
+.tbl td,.tbl th{min-width:40px}
+.tbl tbody td,.tbl tbody td button{height:44px}
+.ci{display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1}
+.ci svg{width:15px;height:15px}
+.tbl .ci small{font-size:9px;color:inherit;opacity:.75;font-weight:500;white-space:nowrap}
+.scroll.sh{max-height:calc(100dvh - 200px);overflow:auto}
+.tbl thead th{position:sticky;top:0;z-index:3}
+.tbl thead .nmc{z-index:4}
+.tbl .nmc{min-width:196px}
+.nmi{display:flex;align-items:center;gap:7px}
+.tbl td,.tbl th{height:34px}
+.tabs2{display:flex;gap:4px;align-self:flex-start}
+.tb2{border:0;background:none;border-radius:8px;padding:6px 12px;font:inherit;font-size:14px;color:var(--sub);min-height:34px;cursor:pointer}
+.tb2{display:inline-flex;align-items:center;gap:6px}.tb2 svg{width:16px;height:16px}
+.tb2.on{background:#E4E4E7;color:var(--ink);font-weight:700}
+.scroll.ns{max-height:calc(100dvh - 190px);overflow:auto;overscroll-behavior:auto}
+.nt2 thead th{position:sticky;top:0;z-index:2;background:var(--panel);border-bottom:0;box-shadow:inset 0 -1px 0 var(--line)}
+.nr.sel td{background:var(--soft)}
+.dl{display:flex;flex-direction:column;gap:6px}
+.dr{display:flex;align-items:center;gap:10px;border:0;background:var(--soft);border-radius:12px;padding:8px 12px;min-height:44px;text-align:left;font:inherit;color:var(--ink);width:100%;box-sizing:border-box}
+.dr .pb{font-variant-numeric:tabular-nums;color:var(--sub);font-size:13px;min-width:44px}
+.dr b{flex:1}
+.dr .pw{font-weight:700;font-size:12px;border-radius:6px;padding:1px 7px;background:var(--panel)}
+.dr .pw.h3{background:#FDEBD8;color:#B4590F}.dr .pw.h4{background:#FBE0DD;color:var(--bad)}
+.dr small{color:var(--sub);font-size:12px;min-width:36px;text-align:right}.dr small.un{color:var(--accent)}
+button.dr{cursor:pointer}
+.nr.tgt .nb b{color:var(--accent)}
+.nb{border:0;background:none;display:flex;align-items:center;gap:10px;text-align:left;padding:0;white-space:nowrap}
+.nb b{display:block;font-size:15px} .nb small{color:var(--sub);font-size:12px}
+.pf{border-radius:50%;flex:none;display:block}
+.nt2 .chips{padding:0}
+.nt2 .chip{background:var(--soft)}
+.nt2 .chip.on{background:#D9D9DE}
+.chip.h3{border-color:#E8842C}
+.tw2 .tb.pool{border-radius:20px;gap:12px}
+.pool h2,.adm h2{margin:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}
+.tw2 .tb.adm{border-radius:20px;gap:12px}
+.adm .chips{padding:0;gap:8px;min-height:36px}
+.rs.as{padding:7px 14px;gap:8px;border:1px solid transparent}
+.rs.as b{font-size:14px}.rs.as small{font-weight:400;color:var(--sub);font-size:12px}
+.rs.as.h3{background:#FDEBD8;border-color:#E8842C}
+.rs.as.h4{background:#FBE0DD;border-color:var(--bad)}
+.pool .chips{padding:0;gap:8px;min-height:36px}
+.rs{display:inline-flex;align-items:center;gap:8px;background:#EDEDF0;border-radius:99px;padding:5px 14px 5px 5px;font-size:13px;font-weight:700;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.mk[data-n]{touch-action:none;cursor:grab}
+.bed.hm::after{content:'';position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#A1A1AA}
+textarea{font:inherit;padding:11px 12px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);resize:vertical;min-height:90px;width:100%;box-sizing:border-box}
+.bed .mk.un,.bed.d0 .mk.un,.bed.d1 .mk.un{background:var(--accent-soft);color:var(--accent);border:1px dashed var(--accent);padding:1px 0}
+.pool.drop{background:var(--accent-soft)}
+.bed.drop{outline:3px solid var(--accent);outline-offset:-1px}
+.tw2 .tb .chip{background:#EDEDF0}
+.tw2 .tb .chip.h3{background:#FDEBD8}
+.tw2 .tb .chip.h4{background:#FBE0DD}
+.tw2 .tb .chip.on{background:#D9D9DE}
+.nt2 .num{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:500}
+.nt2 .lb{background:var(--soft)}
+.nt2 .cap{justify-content:flex-start}
+.tbl td.cs{box-shadow:inset 0 0 0 2px var(--accent)}
+.tw2{display:flex;flex-direction:column;gap:12px} .tw2 .tb{border-radius:20px}
+.dd{position:relative;align-self:flex-start}
+.ddb{border:0;background:var(--panel);border-radius:14px;padding:10px 16px;font-weight:700;font-size:16px;min-height:46px;display:flex;align-items:center;gap:12px}
+.ddb span{font-size:11px;color:#B4B4BC}
+.ddm{position:absolute;top:calc(100% + 6px);left:0;z-index:15;background:var(--panel);border-radius:16px;padding:6px;box-shadow:0 12px 32px rgba(24,24,27,.18);display:flex;flex-direction:column;gap:2px;min-width:270px}
+.ddm button{border:0;background:none;border-radius:11px;padding:10px 12px;text-align:left;display:flex;gap:10px;align-items:baseline;font-weight:500;min-height:44px}
+.ddm button.on{background:var(--soft);font-weight:700}
+.ddm small{color:var(--sub);font-size:12px;font-weight:400}
+.mini{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px;color:var(--sub)}
+.mini b{color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
+.mb{display:flex;flex-direction:column;gap:6px;width:300px;max-width:100%}
+.dd2{display:flex;flex-direction:column;gap:6px}
+.dd2 .ddb{background:var(--soft);border:0;box-shadow:none;justify-content:space-between;width:100%;font-size:15px}
+.ddl{display:flex;flex-direction:column;gap:2px;max-height:268px;overflow-y:auto;background:var(--soft);border-radius:14px;padding:6px}
+.ddl button{border:0;background:none;border-radius:10px;padding:9px 12px;text-align:left;min-height:40px;font-weight:500}
+.ddl button.on{background:var(--ink);color:#fff;font-weight:700}
+.mi.on{background:#E4E4E7;color:var(--ink)}
+.opt.on,.cal button.on,.ddl button.on,.steps span.on,.seg button.on,.tab.on{background:#D9D9DE;color:var(--ink);box-shadow:inset 0 0 0 1.5px #A1A1AA}
+.cal button.on small{color:var(--sub)}
+.chip.on,.tb .chip.on{background:#D9D9DE;border-color:#71717A;color:var(--ink)}
+.ki{background:var(--btn);color:var(--ink)}
+.av{background:#D9D9DE;color:var(--ink)}
+.sw.on{background:#5B5B66}
+.msg{background:var(--soft);color:var(--ink)}
+.tb .mini .lb{height:6px;background:var(--soft)}
+.cb{display:flex;align-items:center;gap:10px}
+.cb .lb{width:72px;height:6px;background:var(--soft);flex:none}
+.pan{overflow-x:auto;overflow-y:hidden;cursor:grab;user-select:none;-webkit-user-select:none;border-radius:14px}
+.pan.drag,.pan.drag .bed{cursor:grabbing}
+.dt{font-size:14px;margin-top:2px}
+.su{margin-top:auto;padding:0 10px}
+.wrap{max-width:none}
+.main{background:var(--panel);border-left:1px solid var(--line);min-height:100dvh;box-sizing:border-box;padding-left:24px;padding-right:max(24px,env(safe-area-inset-right,0px))}
+.card,.kpi,.tb,.ddb{border:1px solid var(--line);box-shadow:0 1px 2px rgba(24,24,27,.04)}
+.tb .card,.tb .nc2{border:0;box-shadow:none}
+.tw .tabs{position:relative;z-index:1;margin-bottom:-1px}
+.tw .tabs button{border:1px solid var(--line)}
+.tw .tabs button.on{border-bottom-color:var(--panel)}
+@media (max-width:760px){.main{border-left:0;border-top:1px solid var(--line);min-height:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
+.map{min-width:0;width:max-content;gap:16px}
+.room{padding:8px;gap:6px}
+.rno{font-size:15px}
+.beds{gap:6px}
+.bed{width:56px;min-height:158px;padding:23px 0 9px;gap:3px;border-radius:11px;box-shadow:inset 0 0 0 1px var(--line)}
+.bed.empty{box-shadow:none;font-size:13px;background:transparent;border:1.5px dashed #A1A1AA;color:var(--sub)}
+.zm{margin-left:auto;display:flex;align-items:center;gap:6px}
+.bed .nm{font-weight:500}
+.bed .ag{color:var(--sub);font-weight:400}
+.bed .mk{font-weight:700;font-size:12px}
+.bed{padding-top:14px;min-height:150px}
+.bed.d0{background:#FBDCC4;box-shadow:inset 0 0 0 1px #E8B089}
+.bed.d1{background:#FDF2E3;box-shadow:inset 0 0 0 1px #EFD8B9}
+.bed.d0 .mk,.bed.d1 .mk{background:rgba(255,255,255,.75)}
+.ddl small{font-weight:400;color:var(--sub);font-size:12px}
+.tb .mini{align-items:center;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.zm .ddb{min-height:34px;padding:5px 12px;font-size:13px;border-radius:10px;gap:8px}
+.zm .ddm{min-width:110px;left:auto;right:0}
+.zm .ddm button{min-height:38px;padding:8px 12px}
+.nm{font-size:21px;height:50px;letter-spacing:2px}
+.ag{font-size:13px;color:var(--ink);font-weight:500}
+.mk{font-size:11px;color:var(--ink);background:var(--soft);border-radius:6px;padding:2px 0;width:calc(100% - 10px);text-align:center;overflow:hidden;white-space:nowrap}
+.cap{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub)}
+.cap span{margin-right:auto}
+.cap b{color:var(--ink);font-size:15px;min-width:36px;text-align:center;font-variant-numeric:tabular-nums}
+.chip[data-p]{touch-action:none;cursor:grab}
+.ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-130%);background:var(--panel);border:1px solid #71717A;border-radius:9px;padding:6px 10px;font-size:13px;font-weight:700;box-shadow:0 8px 24px rgba(24,24,27,.22);white-space:nowrap}
+.nc2.drop{box-shadow:inset 0 0 0 2px var(--accent)!important}
+body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
+.ln{margin-top:auto;width:calc(100% - 14px);height:5px;border-radius:3px;background:transparent}
+.ln.l3{background:#E8842C}
+.ln.l4{background:var(--bad)}
+.ac{margin-top:auto;gap:3px}
+.ac i{width:9px;height:6px;border-radius:2px}
+.tg{font-size:11px;line-height:18px;border-radius:11px 11px 0 0}
+.ft{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;min-width:780px}
+.ft th{font-size:12px;color:var(--sub);font-weight:500;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ft td{padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ft tbody tr:last-child td{border-bottom:0}
+.tw{display:flex;flex-direction:column}
+.tw .tabs{background:none;padding:0;gap:4px;border-radius:0}
+.tw .tabs button{border-radius:14px 14px 0 0;padding:11px 18px;background:var(--btn);min-height:44px;color:var(--sub)}
+.tw .tabs button.on{background:var(--panel);color:var(--ink)}
+.tb{background:var(--panel);border-radius:0 20px 20px 20px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.tb .nc2,.tb .card{background:var(--bg)} .tb .chip{background:var(--panel)} .tb .chip.on{background:var(--ink)} .tb .lb{background:var(--panel)}
+.nc2{background:var(--panel);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.nc2.off{opacity:.65} .nc2.tgt{box-shadow:inset 0 0 0 2px var(--accent)}
+.nc2 .chips{padding:0}
+.n1{display:flex;gap:10px;align-items:flex-start}
+.nt{flex:1;min-width:0;border:0;background:none;text-align:left;padding:0}
+.nt b{font-size:17px;display:block} .nt small{color:var(--sub);font-size:12px}
+.st{font-size:11px;font-weight:700;border-radius:8px;padding:3px 8px;white-space:nowrap}
+.st.ok{background:var(--ok-soft);color:var(--ok)} .st.warn{background:var(--warn-soft);color:var(--warn)} .st.bad{background:var(--bad-soft);color:var(--bad)} .st.neu{background:var(--soft);color:var(--sub)}
+.n3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.n3 div{border-left:3px solid var(--accent);padding-left:8px;display:flex;flex-direction:column}
+.n3 div:nth-child(2){border-color:var(--ok)} .n3 div:nth-child(3){border-color:var(--warn)}
+.n3 span{font-size:11px;color:var(--sub)} .n3 b{font-size:17px;font-variant-numeric:tabular-nums}
+.n4{display:flex;align-items:center;gap:8px;margin-top:auto;font-size:12px;color:var(--sub)}
+.sw{margin-left:auto;border:0;width:44px;height:26px;border-radius:13px;background:var(--btn);position:relative;flex:none;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw.on{background:var(--ink)} .sw.on::after{left:21px}
+@media (max-width:980px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.pill{min-width:92px;flex:1}.demo{margin-left:0}}
+@media (max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}.side{position:static;padding-block:14px 0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));gap:10px}.side nav{flex-direction:row;flex-wrap:wrap}.side{min-height:0}.scard,.sl{display:none}.search{max-width:none;flex-basis:100%;order:5}.main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-block:14px 40px}}
+.card,.kpi,.tb{border:0;box-shadow:none}
+.main>.card,.main>.tw2>.card,.tw2>.tb,.two>.tb,.lists>.card,.kpis>.kpi{border-radius:0;padding:0;background:none}
+.main{gap:20px}
+.main{gap:24px}.tw2{gap:16px}
+.kpis,.lists,.two{gap:12px}
+.two{align-items:stretch}
+.kpis>.kpi,.lists>.card,.tw2 .two>.tb.pool,.tw2 .two>.tb.adm{background:#F5F5F6;border-radius:16px;padding:16px}
+.kpis>.kpi .kf,.kpis>.kpi .ki{background:#fff}
+.two .rs{background:#fff}
+.two .rs.as.h3{background:#FDEBD8}.two .rs.as.h4{background:#FBE0DD}
+.tw2 .two>.tb.pool.drop{background:var(--accent-soft)}
+.tw2>.tb{border-radius:0}
+.tw2 .tb .mini{border-bottom:0;padding-bottom:4px}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="app"></div>
+<script>
+(()=>{
+let s0=20261201;const R=()=>{s0|=0;s0=s0+0x6D2B79F5|0;let t=Math.imul(s0^s0>>>15,1|s0);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)];
+let DAYS=31,WOFF=1,MO=12,NEEDF=null;
+const TODAY=1,W=[0,1,2,3,5],WD=['日','月','火','水','木','金','土'];
+const wd=d=>(d+WOFF)%7,fmt=d=>MO!==12?`${MO}/${d}`:d<1?`11/${30+d}`:d>31?`1/${d-31}`:`12/${d}`,fmtw=d=>`${fmt(d)}（${WD[wd(d)]}）`;
+const ACL=['','自立に近い','一部に介助','介助と処置が多い','重症・術後すぐ'];
+const CFG={pt:8.5,nr:12,con:5,nmax:5,wmax:3};
+// 病室とベッド
+let rooms,beds,patients,sched,N,sc,wish,pre,con0,off0,A,prev,AB,DEPT;
+const roomOf=b=>b.split('-')[0];
+// 患者（すべて架空）
+const PN='青木 石川 上田 遠藤 大野 岡田 加藤 木村 工藤 小林 斎藤 坂本 佐野 柴田 杉山 高木 竹内 千葉 土屋 中島 西村 野口 橋本 原田 平野 藤井 古川 前田 松本 三浦 村上 森田 矢野 山口 横山 吉田 渡辺 和田 安藤 池田 岩崎 内田 大塚 小川 片山 菊地 久保 小池 近藤 桜井 島田 菅原 高田 田村 中川 永井 西田 野村 浜田 樋口 福島 星野 本田 丸山 宮本 望月 八木 柳田'.split(' ');
+let pni=0,pid=0;
+const DEPTS={1:['内科','内科','循環','呼吸'],2:['外科','外科','消化','泌尿'],3:['整形','整形','整形','形成','泌尿']},EMP={1:['03-1','08-3','12-2','14-4'],2:['05-1','11-3','17-2','19-4'],3:['02-1','07-2','09-4','10-1','13-3','15-2','18-1','22-3','24-2']},WN={1:'1階病棟（内科・循環器・呼吸器）',2:'2階病棟（外科・消化器・泌尿器）',3:'3階病棟（整形・形成・泌尿器）'};
+function mkP(bed,sex,o={}){const dept=o.dept||pick(DEPT);const r=R();return{id:++pid,name:o.name||PN[pni++%PN.length],sex,age:o.age||(dept==='整形'?ri(60,92):ri(35,88)),dept,adm:o.adm!=null?o.adm:1-ri(0,13),dis:o.dis!==undefined?o.dis:(R()<0.15?null:TODAY+ri(0,12)),ac:o.ac||(r<.25?1:r<.6?2:r<.88?3:4),bed}}
+const P=id=>patients.find(p=>p.id===id),byBed=b=>patients.find(p=>p.bed===b);
+// これから入る予定の患者（必要人数の見込みに使う）
+const present=(p,d)=>p.adm<=d&&d<=(p.dis==null?TODAY+10:p.dis);
+const census=d=>Math.min(beds.length,patients.filter(p=>present(p,d)).length+(d>TODAY?sched.filter(s=>s.day>TODAY&&s.day<=d&&d<=s.day+s.los).length:0));
+const load=d=>patients.filter(p=>present(p,d)).reduce((a,p)=>a+W[p.ac],0)+(d>TODAY?sched.filter(s=>s.day>TODAY&&s.day<=d&&d<=s.day+s.los).reduce((a,s)=>a+W[s.ac],0):0);
+const dayNeed=d=>NEEDF?NEEDF.d[d]:Math.ceil(load(d)/CFG.pt),nightNeed=d=>NEEDF?NEEDF.n[d]:Math.ceil(census(d)/CFG.nr);
+// 看護師（すべて架空）
+const NNS=['佐藤 鈴木 高橋 田中 伊藤 山本 中村 小山 山田 佐々木 山崎 井上 清水 林 阿部 森 池上 橋口 石井 山下 岡本 藤田 後藤 長田 村田 太田 金子 中野 原 河野 福田 酒井','石田 上野 大西 岡崎 川口 北村 熊谷 黒田 小島 小松 坂口 佐伯 沢田 篠原 白石 須藤 関口 高野 武田 谷口 塚本 寺田 中山 成田 新井 西川 野田 萩原 長谷 平田 堀 松井','松尾 水野 宮崎 武藤 村井 森本 安田 柳 山内 山中 横田 吉川 米田 若林 渡部 秋山 浅野 飯田 石原 今井 岩田 大石 大川 奥村 小野 川崎 岸 栗原 桑原 小西 佐久間 志村'].map(x=>x.split(' '));
+const YR=[1,1,1,2,2,2,3,3,3,4,4,5,5,6,6,7,7,8,8,9,10,10,11,12,13,14,15,16,18,20,22,25];
+const cap=n=>N[n].years<=1?7:N[n].years<=3?10:12;
+const isW=c=>c==='日'||c==='夜'||c==='明';
+// 勤務表
+let FIX=7;
+function consec(n,d){let c=0,k=d-1;while(k>=1&&isW(sc[n][k])){c++;k--}if(k<1)c+=con0[n];return c}
+const cnt=(n,d,f)=>{let c=0;for(let k=1;k<d;k++)if(f(sc[n][k]))c++;return c};
+function gen(from){for(let d=from;d<=DAYS;d++){const free=[];
+  N.forEach(({id:n})=>{const pv=d>1?sc[n][d-1]:pre[n];let c='';
+    if(pv==='夜')c='明';else if(pv==='明')c='休';else if(wish[n].has(d))c='休';else if(consec(n,d)>=CFG.con)c='休';
+    sc[n][d]=c;if(!c)free.push(n)});
+  const nn=nightNeed(d);const lastN=n=>{for(let k=d-1;k>=1;k--)if(sc[n][k]==='夜')return k;return pre[n]==='夜'?0:-9};
+  let cand=free.filter(n=>N[n].night&&!wish[n].has(d+1)&&consec(n,d)<=CFG.con-2&&cnt(n,d,c=>c==='夜')<CFG.nmax)
+    .map(n=>({n,k:cnt(n,d,c=>c==='夜')*10+lastN(n)+R()})).sort((a,b)=>a.k-b.k).map(x=>x.n);
+  let ns=cand.slice(0,nn);
+  if(ns.length&&!ns.some(n=>N[n].years>=4)){const v=cand.find(n=>N[n].years>=4&&!ns.includes(n));if(v)ns[ns.length-1]=v}
+  ns.forEach(n=>{sc[n][d]='夜';free.splice(free.indexOf(n),1)});
+  const dn=dayNeed(d);const def=n=>10*d/31-(cnt(n,d,c=>c==='休'||c==='有')+off0[n]);
+  free.sort((a,b)=>def(b)-def(a));let surplus=free.length-dn;
+  free.forEach(n=>{if(surplus>0&&def(n)>0){sc[n][d]='休';surplus--}else sc[n][d]='日'})}}
+const cntDay=(d,c)=>N.filter(n=>sc[n.id][d]===c).length;
+function clearAfter(){N.forEach(n=>{for(let d=FIX+1;d<=DAYS;d++)sc[n.id][d]=''})}
+function viol(){const cells=new Set(),t={};const add=(k,n,d)=>{t[k]=(t[k]||0)+1;if(n!=null)cells.add(n+'-'+d)};
+  N.forEach(({id:n})=>{let run=con0[n];for(let d=1;d<=DAYS;d++){const c=sc[n][d];if(!c){run=0;continue}const pv=d>1?sc[n][d-1]:pre[n];
+    if(pv==='夜'&&c!=='明')add('夜勤の翌日が明けになっていない',n,d);
+    if(pv==='明'&&isW(c))add('明けの翌日に勤務が入っている',n,d);
+    if(c==='明'&&pv!=='夜')add('夜勤がないのに明けになっている',n,d);
+    if(wish[n].has(d)&&isW(c))add('希望休の日に勤務が入っている',n,d);
+    if(c==='夜'&&!N[n].night)add('日勤のみの人に夜勤が入っている',n,d);
+    run=isW(c)?run+1:0;if(run>CFG.con)add(`${CFG.con+1}日以上の連続勤務`,n,d)}
+    if(cnt(n,DAYS+1,c=>c==='夜')>CFG.nmax)add(`夜勤が月${CFG.nmax}回を超えている`,null,0)});
+  for(let d=1;d<=DAYS;d++){const ns=N.filter(n=>sc[n.id][d]==='夜');if(ns.length&&!ns.some(n=>n.years>=4))add('夜勤に経験4年以上の人がいない',null,0)}
+  return{cells,t}}
+// 受け持ち
+const S={view:'home',z:1,fl:1,bf:'all',sel:null,shift:'day',pick:null,msg:'',cell:null,reg:{step:1},me:5,ym:2};
+const duty=sh=>N.filter(n=>sc[n.id][TODAY]===(sh==='day'?'日':'夜')&&!AB.has(n.id)).map(n=>n.id);
+const capS=sh=>{const f=n=>sh==='day'?cap(n):cap(n)*4;f.sh=sh;return f},mx=(n,sh)=>sh==='night'?N[n].max*3:N[n].max;
+function loads(map,ns){const L={};ns.forEach(n=>L[n]=0);map.forEach((n,p)=>{const q=P(p);if(q&&n in L)L[n]+=W[q.ac]});return L}
+function best(p,map,ns,cf,up){const L=loads(map,ns),K={};map.forEach(m=>K[m]=(K[m]||0)+1);let b=null,bc=1e9;ns.forEach(n=>{const c0=cf(n),af=L[n]+W[p.ac];let c=af/c0*10;if(af>c0)c+=50+(af-c0)*5;if((K[n]||0)+1>mx(n,cf.sh))c+=80;
+  if(up&&prev.get(p.id)===n)c-=3;const rs=new Set();map.forEach((m,q)=>{if(m===n&&P(q))rs.add(roomOf(P(q).bed))});
+  if(rs.has(roomOf(p.bed)))c-=2.5;else c+=rs.size*.5;if(c<bc){bc=c;b=n}});return b}
+function auto(sh,ns,up,target){ns=ns||duty(sh);const map=new Map();[...patients].sort((a,b)=>W[b.ac]-W[a.ac]||a.bed.localeCompare(b.bed)).forEach(p=>{const n=best(p,map,ns,capS(sh),up);if(n!=null)map.set(p.id,n)});if(target)return map;A[sh]=map}
+function stats(sh){const ns=duty(sh),L=loads(A[sh],ns),cf=capS(sh);const r=ns.map(n=>L[n]/cf(n));let same=0,rooms=0;
+  patients.forEach(p=>{if(prev.get(p.id)===A[sh].get(p.id))same++});ns.forEach(n=>{const s=new Set();A[sh].forEach((m,q)=>{if(m===n&&P(q))s.add(roomOf(P(q).bed))});rooms+=s.size});
+  const un=patients.filter(p=>!ns.includes(A[sh].get(p.id)));return{max:Math.max(...r,0),min:Math.min(...r,1),same,rooms:ns.length?rooms/ns.length:0,over:ns.filter(n=>L[n]>cf(n)||patients.filter(p=>A[sh].get(p.id)===n).length>mx(n,sh)).length,un,L}}
+const POOL=[...NNS.flat(),...PN];let NOFF=0;
+function build(f){const b=f*100;rooms=[];for(let i=1;i<=5;i++)rooms.push({no:b+i,cap:1,row:0});for(let t=1;t<=f+1;t++)for(let i=1;i<=5;i++)rooms.push({no:b+t*5+i,cap:4,row:t});
+  beds=[];rooms.forEach(r=>{r.beds=[];for(let i=1;i<=r.cap;i++){r.beds.push(r.no+'-'+i);beds.push(r.no+'-'+i)}});
+  DEPT=DEPTS[f];patients=[];const em=new Set(EMP[f].map(x=>f+x));
+  rooms.forEach((r,i)=>{const sex=r.cap===1?null:(i%2?'女':'男');r.beds.forEach(q=>{if(!em.has(q))patients.push(mkP(q,sex||pick(['男','女'])))})});
+  sched=[];for(let d=1;d<=DAYS;d++){const we=wd(d)===0||wd(d)===6;const c=Math.round((d>=28?ri(1,2):we?2:ri(4,5))*beds.length/45);for(let i=0;i<c;i++){const r=R();sched.push({day:d,ac:r<.25?1:r<.6?2:r<.88?3:4,los:ri(5,14),dept:pick(DEPT)})}}
+  const nc=Math.round(beds.length*32/45),names=POOL.slice(NOFF,NOFF+nc);NOFF+=nc;const order=names.map((_,i)=>i).sort(()=>R()-.5),used=new Set();
+  N=names.map((name,i)=>{const years=YR[order[i]%YR.length];let mark=[...name].find(c=>!used.has(c))||String(i);used.add(mark);return{id:i,name,years,night:!(years===1||years===11),mark,max:years<=1?3:years<=3?4:5}});
+  sc=N.map(()=>Array(DAYS+2).fill(''));wish=N.map(()=>new Set());pre=N.map(()=>'日');con0=N.map(()=>ri(0,3));off0=N.map(()=>R());
+  const nightOK=N.filter(n=>n.night).map(n=>n.id).sort(()=>R()-.5);
+  const nk=Math.ceil(beds.length/12);nightOK.slice(0,nk).forEach(n=>{pre[n]='夜';con0[n]=1});nightOK.slice(nk,nk*2).forEach(n=>{pre[n]='明';con0[n]=2});
+  const pool=[];for(let d=3;d<=DAYS;d++){pool.push(d);if(wd(d)===0||wd(d)===6)pool.push(d,d);if([24,25,30,31].includes(d))pool.push(d,d,d)}
+  N.forEach(n=>{const k=ri(1,3);for(let i=0;i<k;i++)wish[n.id].add(pick(pool))});
+  AB=new Set();A={day:new Map(),night:new Map()};prev=new Map();gen(1);clearAfter();
+  {const d=duty('day'),offs=N.filter(n=>sc[n.id][TODAY]!=='日'&&sc[n.id][TODAY]!=='夜').map(n=>n.id);const y=[...d.slice(3),...offs.slice(0,3)];auto('day',y,false,true).forEach((n,p)=>prev.set(p,n))}
+  duty('day').slice(-2).forEach(n=>AB.add(n));
+  auto('day',null,true);auto('night');
+  return{f,rooms,beds,patients,sched,N,sc,wish,pre,con0,off0,A,prev,AB,DEPT}}
+function use(w){({rooms,beds,patients,sched,N,sc,wish,pre,con0,off0,A,prev,AB,DEPT}=w)}
+const WARDS=[1,2,3].map(build);use(WARDS[0]);
+function setFloor(f){S.fl=f;use(WARDS[f-1])}
+const withW=(w,fn)=>{use(w);const r=fn();use(WARDS[S.fl-1]);return r};
+// 画面
+const app=document.getElementById('app'),h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function bedCell(b){const p=byBed(b);if(!p)return`<button class="bed empty${S.sel===b?' on':''}${S.bf!=='all'&&S.bf!=='emp'?' dim':''}" data-a="bed" data-id="${b}">空き</button>`;
+  const n=A.day.get(p.id);const tag='',dcl=p.dis===TODAY?' d0':p.dis===TODAY+1?' d1':'';
+  return`<button class="bed${S.sel===b?' on':''}${{emp:1,dis:!(p.dis===TODAY||p.dis===TODAY+1),hv:p.ac<3}[S.bf]?' dim':''}${dcl}${p.memo&&p.memo.trim()?' hm':''}" data-a="bed" data-id="${b}" aria-label="${b} ${h(p.name)}さん 重さ${p.ac}">${tag}<span class="dp">${p.dept}</span><span class="nm">${h(p.name)}</span><span class="ag">${p.age}歳</span>${n!=null&&duty('day').includes(n)?`<span class="mk" data-n="${n}" data-p="${p.id}">${N[n].name}</span>`:'<span class="mk un">未定</span>'}<span class="ln l${p.ac}"></span></button>`}
+const roomBox=r=>`<div class="room"><div class="rno">${r.no}</div><div class="beds">${r.beds.map(bedCell).join('')}</div></div>`;
+function vBeds(){const occ=patients.length,dT=patients.filter(p=>p.dis===TODAY),dN=patients.filter(p=>p.dis===TODAY+1),aT=sched.filter(s=>s.day===TODAY),dc=duty('day').length,dn=dayNeed(TODAY);
+  const li=a=>a.length?a.map(p=>`<li>${p.bed}　${h(p.name)}さん（${p.dept}）</li>`).join(''):'<li>なし</li>';
+  const h4=patients.filter(p=>p.ac===4).length;return`<div class="ph"><div><h1>病床管理</h1>${DT()}</div><div class="bar"><button class="btn" data-a="nav" data-v="assign">今日の配置を見る</button><button class="btn pri" data-a="nav" data-v="reg">＋ 入院を登録する</button></div></div><div class="tw2"><div class="tabs2" role="tablist">${[1,2,3].map(f=>`<button class="tb2${S.fl===f?' on':''}" role="tab" aria-selected="${S.fl===f}" data-a="fl" data-v="${f}">${f}階</button>`).join('')}</div>
+  <div class="tb"><div class="mini">${mb('稼働率',Math.round(occ/beds.length*100),`（${occ}／${beds.length}床）`,85,95)}${mb('重症者の割合',occ?Math.round(h4/occ*100):0,`（${h4}人）`,10,20)}<div class="zm"><button class="btn sm" data-a="z" data-v="-1" aria-label="縮小">−</button><div class="dd"><button class="ddb" data-a="zt" aria-haspopup="listbox" aria-expanded="${S.zo?'true':'false'}" aria-label="表示の倍率">${Math.round(S.z*100)}%<span>▼</span></button>${S.zo?`<div class="ddm" role="listbox">${ZL.map(v=>`<button class="${S.z===v?'on':''}" role="option" aria-selected="${S.z===v}" data-a="zs" data-v="${v}">${Math.round(v*100)}%</button>`).join('')}</div>`:''}</div><button class="btn sm" data-a="z" data-v="1" aria-label="拡大">＋</button></div></div>
+  <div class="scroll pan" data-keep="map"><div class="map" style="zoom:${S.z}">
+  ${[1,0,2,3,4].map(k=>{const rs=rooms.filter(r=>r.row===k);return rs.length?`<div class="rrow">${rs.map(roomBox).join('')}</div>`:''}).join('')}</div></div>
+  </div><div class="two"><div class="tb pool"><h2>空いている看護師</h2><div class="chips">${(()=>{const ds=duty('day'),cn=m=>patients.filter(q=>A.day.get(q.id)===m).length;return ds.flatMap(m=>Array.from({length:Math.max(0,mx(m,'day')-cn(m))},()=>`<span class="rs" data-n="${m}">${avatar(m,26)}${full(m)}</span>`)).join('')||'<span class="hint">なし</span>'})()}</div></div>
+  <div class="tb adm"><h2>今日の入院予定</h2><div class="chips">${sched.map((x,i)=>{if(x.day!==TODAY)return'';if(!x.name){x.name=PN[pni++%PN.length];x.age=ri(35,88)}return`<span class="rs as${x.ac===4?' h4':x.ac===3?' h3':''}" data-s="${i}"><b>${h(x.name)}</b><small>${x.age}歳・${x.dept}</small></span>`}).join('')||'<span class="hint">なし</span>'}</div></div></div></div>
+  ${drawer()}`}
+function drawer(){const b=S.sel;if(!b)return'';const p=byBed(b);const x='<button class="btn sm" data-a="close">閉じる</button>';
+  if(!p)return`<aside class="drawer"><div class="bar" style="justify-content:space-between"><h3>${b}　空き</h3>${x}</div><p class="hint">このベッドに入院を登録できます。</p><button class="btn pri" data-a="regbed" data-id="${b}">入院を登録する</button></aside>`;
+  const n=A.day.get(p.id),emp=beds.filter(q=>!byBed(q));
+  return`<aside class="drawer"><div class="bar" style="justify-content:space-between"><h3>${b}　${h(p.name)}さん</h3>${x}</div>
+  <p class="hint">${p.age}歳・${p.sex}性・${p.dept}　入院 ${fmt(p.adm)}</p>
+  <div class="fld"><span>重さ</span><div class="opts">${[1,2,3,4].map(v=>`<button class="opt${p.ac===v?' on':''}" data-a="ac" data-v="${v}">${v}　${ACL[v]}</button>`).join('')}</div></div>
+  ${(()=>{const ds=duty('day'),cn=m=>patients.filter(q=>A.day.get(q.id)===m).length,on=ds.includes(n),os=ds.map(m=>({m,r:mx(m,'day')-cn(m)})).filter(o=>o.r>0||o.m===n).sort((a,b)=>(b.m===n)-(a.m===n)||b.r-a.r);return`<div class="fld"><span>担当看護師</span><div class="dd2"><button class="ddb" data-a="dd3" aria-haspopup="listbox" aria-expanded="${S.dd3?'true':'false'}">${on?N[n].name+'さん':'未定'}<span>▼</span></button>${S.dd3?`<div class="ddl" role="listbox">${os.map(o=>`<button class="${o.m===n?'on':''}" role="option" aria-selected="${o.m===n}" data-a="setn" data-n="${o.m}">${N[o.m].name}さん　<small>${o.m===n?'担当中':'あと'+o.r+'人'}・経験${N[o.m].years}年</small></button>`).join('')||'<span class="hint" style="padding:8px">空いている看護師がいません。</span>'}</div>`:''}</div></div>`})()}<div class="fld"><span>退院予定</span><div class="dd2"><button class="ddb" data-a="dd2" aria-haspopup="listbox" aria-expanded="${S.dd2?'true':'false'}">${p.dis==null?'未定':fmtw(p.dis)}<span>▼</span></button>${S.dd2?`<div class="ddl" role="listbox">${[null,...Array.from({length:15},(_,i)=>TODAY+i)].map(d=>`<button class="${p.dis===d?'on':''}" role="option" aria-selected="${p.dis===d}" data-a="dis" data-v="${d==null?'none':d}">${d==null?'未定':fmtw(d)+(d===TODAY?'　今日':d===TODAY+1?'　明日':'')}</button>`).join('')}</div>`:''}</div></div>
+  <div class="fld"><span>ベッドの移動</span><select id="mv" data-c="move"><option value="">移動先を選ぶ</option>${emp.map(q=>`<option>${q}</option>`).join('')}</select></div>
+  <div class="fld"><span>メモ</span><textarea data-c="memo" rows="4">${h(p.memo||'')}</textarea></div>
+  <button class="btn" data-a="out">退院にする</button></aside>`}
+function vAssign(){const sh=S.shift,ns=duty(sh),st=stats(sh),cf=capS(sh);const need=sh==='day'?dayNeed(TODAY):nightNeed(TODAY);
+  const ab=[...AB].filter(n=>sc[n][TODAY]===(sh==='day'?'日':'夜'));
+  const cntP=n=>patients.filter(p=>A[sh].get(p.id)===n).length,spare=ns.reduce((a,n)=>a+Math.max(0,mx(n,sh)-cntP(n)),0),free=ns.filter(n=>mx(n,sh)>cntP(n)).length;
+  const chip=p=>`<button class="chip${S.pick===p.id?' on':''}${p.ac===4?' h4':p.ac===3?' h3':''}" data-a="pick" data-p="${p.id}">${p.bed} ${h(p.name)} <span class="w">${p.ac}</span></button>`;
+  const who=n=>`${avatar(n)}<span><b>${full(n)}</b><small>経験${N[n].years}年</small></span>`;
+  const row=n=>{const ps=patients.filter(p=>A[sh].get(p.id)===n).sort((a,b)=>a.bed.localeCompare(b.bed)),L=st.L[n],c=cf(n),m=mx(n,sh),over=ps.length>m;
+    return`<tr class="nr${S.pick?' tgt':''}${S.nsel===n?' sel':''}" data-n="${n}"><td><button class="nb" data-a="to" data-n="${n}">${who(n)}</button></td>
+    <td><span class="st ${over?'bad':ps.length===m?'warn':'ok'}">${ps.length>m?'人数超過':ps.length===m?'上限':'あと'+(m-ps.length)+'人'}</span></td>
+    <td class="num">${ps.length}／${m}人</td>
+    <td><div class="chips">${ps.map(chip).join('')||'<span class="hint">受け持ちなし</span>'}</div></td>
+    <td><button class="sw on" data-a="absent" data-n="${n}" role="switch" aria-checked="true" aria-label="${N[n].name}さんの出勤"></button></td></tr>`};
+  const arow=n=>`<tr class="nr off"><td><span class="nb">${who(n)}</span></td><td><span class="st neu">欠勤</span></td><td class="num">—</td><td><span class="hint">受け持ちなし</span></td><td><button class="sw" data-a="back" data-n="${n}" role="switch" aria-checked="false" aria-label="${N[n].name}さんの出勤"></button></td></tr>`;
+  return`<div class="ph"><div><h1>看護師配置</h1>${DT(1)}</div><div class="bar"><button class="btn" data-a="emerg">緊急入院を入れる</button><button class="btn pri" data-a="auto">自動で割り振る</button></div></div>
+  <div class="tw2"><div class="tabs2" role="tablist">${[['day','日勤'],['night','夜勤']].map(([k,l])=>`<button class="tb2${sh===k?' on':''}" role="tab" aria-selected="${sh===k}" data-a="shift" data-v="${k}">${svg(k==='day'?'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400':'M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z')}${l}</button>`).join('')}</div>
+  <div class="tb">${st.un.length?`<div class="card"><h2>担当が決まっていない患者</h2><div class="chips" style="padding:6px 0 0">${st.un.map(chip).join('')}</div></div>`:''}
+  <div class="scroll ns" data-keep="nt"><table class="nt2"><thead><tr><th>看護師</th><th>状態</th><th>受け持ち</th><th>患者</th><th>出勤</th></tr></thead><tbody>${ns.map(row).join('')}${ab.map(arow).join('')}</tbody></table></div></div></div>${ndrawer(sh,ns)}`}
+function ndrawer(sh,ns){const n=S.nsel;if(n==null||!ns.includes(n)){S.nsel=null;return''}const mine=patients.filter(p=>A[sh].get(p.id)===n).sort((a,b)=>a.bed.localeCompare(b.bed)),m=mx(n,sh);
+  const oth=patients.filter(p=>A[sh].get(p.id)!==n).sort((a,b)=>(ns.includes(A[sh].get(a.id))-ns.includes(A[sh].get(b.id)))||a.bed.localeCompare(b.bed));
+  const pr=(p,x)=>`<span class="pb">${p.bed}</span><b>${h(p.name)}</b><span class="pw${p.ac===4?' h4':p.ac===3?' h3':''}">${p.ac}</span>${x}`;
+  return`<aside class="drawer"><div class="bar" style="justify-content:space-between"><div class="nb">${avatar(n,44)}<span><b style="font-size:18px">${full(n)}</b><small>経験${N[n].years}年・${sh==='day'?'日勤':'夜勤'}</small></span></div><button class="btn sm" data-a="nclose">閉じる</button></div>
+  <div class="fld"><span>担当できる患者数</span><div class="cap"><button class="btn sm" data-a="mx" data-n="${n}" data-v="-1" aria-label="減らす">−</button><b>${m}人</b><button class="btn sm" data-a="mx" data-n="${n}" data-v="1" aria-label="増やす">＋</button></div></div>
+  <div class="fld"><span>受け持ち中　${mine.length}／${m}人</span><div class="dl">${mine.map(p=>`<div class="dr">${pr(p,`<button class="btn sm" data-a="unas" data-p="${p.id}">外す</button>`)}</div>`).join('')||'<span class="hint">受け持ちなし</span>'}</div></div>
+  <div class="fld"><span>患者を追加</span><div class="dl">${oth.map(p=>{const o=A[sh].get(p.id),on=ns.includes(o);return`<button class="dr" data-a="asg" data-p="${p.id}">${pr(p,`<small class="${on?'':'un'}">${on?N[o].name:'未定'}</small>`)}</button>`}).join('')}</div></div></aside>`}
+const SUN='M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400',MOON='M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z',RISE='M3 18h18M7 18a5 5 0 0 1 10 0M12 7v3M5.500 11.500l1.500 1.500M18.500 11.500l-1.500 1.500',CUP='M5 10h11v4a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 11h1.500a2 2 0 0 1 0 4H16M8 4v3m4-3v3';
+const ci=(d,t)=>`<span class="ci">${svg(d)}<small>${t}</small></span>`,CI=c=>({日:[SUN,'8-17'],夜:[MOON,'16-9'],明:[RISE,'明け'],休:[CUP,'休み'],有:[CUP,'有休']})[c];
+const YM=[[2026,10],[2026,11],[2026,12],[2027,1],[2027,2],[2027,3]];
+function swapM(M,fn){const o=[sc,wish,pre,con0,DAYS,WOFF,FIX,MO,NEEDF];sc=M.sc;wish=M.wish;pre=M.pre;con0=M.con0;DAYS=M.days;WOFF=M.woff;FIX=M.fix;MO=M.mo;NEEDF=M.need;try{return fn()}finally{[sc,wish,pre,con0,DAYS,WOFF,FIX,MO,NEEDF]=o}}
+function mstore(k){const w=WARDS[S.fl-1];w.ms=w.ms||{};if(w.ms[k])return w.ms[k];const [y,m]=YM[k],days=new Date(y,m,0).getDate(),woff=(new Date(y,m-1,1).getDay()+6)%7,past=k<2,bd=dayNeed(TODAY),bn=nightNeed(TODAY);
+  const M={days,woff,mo:m,fix:past?days:0,sc:N.map(()=>Array(days+2).fill('')),wish:N.map(()=>new Set()),pre:[...pre],con0:N.map(()=>ri(0,3)),need:{d:[0],n:[0]}};
+  for(let d=1;d<=days;d++){const x=(d+woff)%7;M.need.d[d]=Math.max(2,bd-(x===0||x===6?1:0));M.need.n[d]=bn}
+  M.wish.forEach(x=>{const c=ri(1,3);for(let i=0;i<c;i++)x.add(ri(1,days))});w.ms[k]=M;if(past)swapM(M,()=>gen(1));return M}
+const withM=fn=>S.ym===2?fn():swapM(mstore(S.ym),fn);
+function vShift(){return withM(vShift0)}
+function vShift0(){const v=viol();const foot=(lab,code,nf)=>`<tr><td class="nmc">${lab}</td>${Array.from({length:DAYS},(_,i)=>{const d=i+1,c=cntDay(d,code),nd=nf(d),any=N.some(n=>sc[n.id][d]);if(!any)return`<td class="none">${nd}</td>`;return`<td class="${c<nd?'short':''}">${c}<small style="${c<nd?'color:#fff':''}">/${nd}</small></td>`}).join('')}</tr>`;
+  const vc=Object.values(v.t).reduce((a,b)=>a+b,0),yl=k=>`${YM[k][0]}年${YM[k][1]}月`;
+  const rows=N.map(n=>`<tr><td class="nmc"><span class="nmi">${avatar(n.id,22)}${full(n.id)} <small>${n.years}年${n.night?'':'・日勤のみ'}</small></span></td>${Array.from({length:DAYS},(_,i)=>{const d=i+1,c=sc[n.id][d],w=wish[n.id].has(d);return`<td class="c-${c}${w?' wish':''}${v.cells.has(n.id+'-'+d)?' v':''}${d<=FIX?' fx':''}${S.cell&&S.cell.n===n.id&&S.cell.d===d?' cs':''}"><button data-a="cell" data-n="${n.id}" data-d="${d}" aria-label="${n.name} ${fmt(d)} ${c||'未入力'}${w?' 希望休':''}">${w&&!isW(c)?'希':c?ci(...CI(c)):'·'}</button></td>`}).join('')}</tr>`).join('');
+  return`<div class="ph"><div><h1>シフト管理</h1>${DT(1)}</div><div class="bar"><button class="btn" data-a="nav" data-v="wish">勤務希望の入力</button>${FIX<DAYS?`<button class="btn" data-a="clear">${FIX?FIX+1+'日以降を消す':'すべて消す'}</button><button class="btn pri" data-a="gen">勤務表の案をつくる</button>`:''}</div></div>
+  <div class="tw2"><div class="dd"><button class="ddb" data-a="mdd" aria-haspopup="listbox" aria-expanded="${S.mdd?'true':'false'}">${yl(S.ym)}<span>▼</span></button>${S.mdd?`<div class="ddm" role="listbox">${YM.map((_,k)=>`<button class="${S.ym===k?'on':''}" role="option" aria-selected="${S.ym===k}" data-a="ym" data-v="${k}">${yl(k)}</button>`).join('')}</div>`:''}</div>
+  <div class="card" style="margin:0"><div class="scroll sh" data-keep="tbl"><table class="tbl"><thead><tr><th class="nmc">看護師</th>${Array.from({length:DAYS},(_,i)=>{const d=i+1,w=wd(d);return`<th class="${w===0||w===6?'we':''}${d===TODAY&&MO===12?' td':''}">${d}<br>${WD[w]}</th>`}).join('')}</tr></thead><tbody>${rows}</tbody><tfoot>${foot('日勤　配置／必要','日',dayNeed)}${foot('夜勤　配置／必要','夜',nightNeed)}</tfoot></table></div></div>
+  <div class="card" style="margin:0"><h2>決まりに反する箇所</h2>${vc?`<ul class="vl">${Object.entries(v.t).map(([k,c])=>`<li>${k}：${c}件</li>`).join('')}</ul>`:'<p class="hint">ありません。</p>'}</div></div>${sheet()}`}
+function sheet(){const c=S.cell;if(!c)return'';const n=N[c.n],cur=sc[c.n][c.d],nights=cnt(c.n,DAYS+1,x=>x==='夜'),offs=cnt(c.n,DAYS+1,x=>x==='休'||x==='有');
+  return`<aside class="drawer"><div class="bar" style="justify-content:space-between"><h3>${n.name}さん</h3><button class="btn sm" data-a="closecell">閉じる</button></div>
+  <p class="hint">経験${n.years}年${n.night?'':'・日勤のみ'}<br>今月の夜勤 ${nights}回・休み ${offs}日</p>
+  <div class="fld"><span>${fmtw(c.d)}の勤務${wish[c.n].has(c.d)?'　希望休あり':''}</span><div class="opts">${['日','夜','明','休','有'].map(k=>`<button class="opt${cur===k?' on':''}" data-a="set" data-v="${k}">${SL[k]}</button>`).join('')}</div></div></aside>`}
+function vReg(){const r=S.reg,emp=beds.filter(q=>!byBed(q));const steps=`<div class="steps"><span class="${r.step===1?'on':''}">1 撮る</span><span class="${r.step===2?'on':''}">2 確かめる</span><span class="${r.step===3?'on':''}">3 選ぶ</span></div>`;
+  if(r.step===1)return`<div class="phone">${BK('beds','病床管理')}${steps}<div class="card"><h2>カルテの画面を撮る</h2><p class="hint">年齢、性別、診療科、入院日を読み取ります。</p><div class="shot" style="margin-top:10px"><div class="karte"><span>氏名</span><b>${PN[pni%PN.length]}　様</b><span>年齢</span><b>78歳</b><span>性別</span><b>女性</b><span>診療科</span><b>${DEPT[0]}</b><span>入院日</span><b>2026/12/01</b></div><p class="hint">見本の画面です。試作では、撮影すると上の内容が読み取られます。</p></div><div class="bar" style="margin-top:12px"><button class="btn pri" data-a="shoot">撮影する</button><button class="btn" data-a="noshoot">撮らずに入力する</button></div></div></div>`;
+  if(r.step===2)return`<div class="phone">${BK('beds','病床管理')}${steps}<div class="card"><h2>${r.shot?'読み取った内容を確かめる':'内容を入力する'}</h2><div class="kv" style="margin-top:10px"><span>氏名</span><b>${h(r.name)}　様</b>
+  <span>年齢</span><div class="bar"><button class="btn sm" data-a="age" data-v="-1">−</button><b>${r.age}歳</b><button class="btn sm" data-a="age" data-v="1">＋</button><button class="btn sm" data-a="age" data-v="-10">−10</button><button class="btn sm" data-a="age" data-v="10">＋10</button></div>
+  <span>性別</span><div class="opts">${['男','女'].map(v=>`<button class="opt${r.sex===v?' on':''}" data-a="rsex" data-v="${v}">${v}性</button>`).join('')}</div>
+  <span>診療科</span><div class="opts">${[...new Set(DEPT)].map(v=>`<button class="opt${r.dept===v?' on':''}" data-a="rdept" data-v="${v}">${v}</button>`).join('')}</div>
+  <span>入院日</span><b>${fmtw(TODAY)}</b></div><div class="bar" style="margin-top:14px"><button class="btn" data-a="rstep" data-v="1">戻る</button><button class="btn pri" data-a="rstep" data-v="3">合っている</button></div></div></div>`;
+  return`<div class="phone">${BK('beds','病床管理')}${steps}<div class="card"><h2>ベッド、重さ、退院予定を選ぶ</h2>
+  <div class="fld" style="margin-top:10px"><span>ベッド</span><div class="opts">${emp.length?emp.map(q=>`<button class="opt${r.bed===q?' on':''}" data-a="rbed" data-v="${q}">${q}</button>`).join(''):'<span class="hint">空きベッドがありません。</span>'}</div></div>
+  <div class="fld" style="margin-top:10px"><span>重さ</span><div class="opts">${[1,2,3,4].map(v=>`<button class="opt${r.ac===v?' on':''}" data-a="rac" data-v="${v}">${v}　${ACL[v]}</button>`).join('')}</div></div>
+  <div class="fld" style="margin-top:10px"><span>退院予定</span><div class="opts">${[[3,'3日後'],[7,'1週間後'],[14,'2週間後'],[0,'未定']].map(([v,l])=>`<button class="opt${r.dis===v?' on':''}" data-a="rdis" data-v="${v}">${l}</button>`).join('')}</div></div>
+  <div class="bar" style="margin-top:14px"><button class="btn" data-a="rstep" data-v="2">戻る</button><button class="btn pri" data-a="rsave" ${r.bed&&r.ac?'':'disabled'}>登録する</button></div></div></div>`}
+function vWish(){return withM(vWish0)}
+function vWish0(){const n=S.me,w=wish[n],lead=wd(1);let cells='';for(let i=0;i<lead;i++)cells+='<span></span>';
+  for(let d=1;d<=DAYS;d++)cells+=`<button class="${w.has(d)?'on':''}" data-a="wish" data-d="${d}" ${d<=FIX?'disabled':''}>${d}<small>${d<=FIX?'確定':w.has(d)?'希望休':''}</small></button>`;
+  return`<div class="phone">${BK('shift','シフト管理')}<div class="card"><h2>${MO}月の勤務希望</h2><div class="fld" style="margin:8px 0 12px"><span>自分の名前</span><select data-c="me">${N.map(x=>`<option value="${x.id}"${x.id===n?' selected':''}>${x.name}</option>`).join('')}</select></div>
+  <div class="cal">${WD.map(x=>`<span class="wd">${x}</span>`).join('')}${cells}</div><p class="hint" style="margin-top:10px">休みたい日を押してください。${CFG.wmax}日まで選べます。いま${[...w].filter(d=>d>FIX).length}日選んでいます。選んだ日は、師長の勤務表に「希」と表示されます。</p></div></div>`}
+function vConf(){const row=(k,l,u,note)=>`<div class="cf"><div><b>${l}</b><p class="hint">${note}</p></div><div class="bar"><button class="btn sm" data-a="cfg" data-k="${k}" data-v="-1" aria-label="${l}を減らす">−</button><b class="cv">${CFG[k]}${u}</b><button class="btn sm" data-a="cfg" data-k="${k}" data-v="1" aria-label="${l}を増やす">＋</button></div></div>`;
+  return`<div class="ph"><div><h1>設定</h1>${DT(1)}</div></div>
+  <div class="card"><h2>病棟</h2><div class="kv" style="margin-top:10px"><span>病棟名</span><b>${S.fl}階病棟</b><span>診療科</span><b>${[...new Set(DEPT)].join('・')}</b><span>病床</span><b>${beds.length}床（個室5、4人部屋${rooms.length-5}）</b><span>勤務の形</span><b>二交代（日勤 8:30〜17:30、夜勤 16:30〜翌9:00）</b><span>看護師</span><b>${N.length}人（うち日勤のみ${N.filter(n=>!n.night).length}人）</b></div></div>
+  <div class="card"><h2>必要な人数の出し方</h2>${row('pt','日勤1人あたりの重さの点数','点','患者の重さの点数の合計をこの数で割って、日勤の必要人数を出します。')}${row('nr','夜勤1人あたりの患者数','人','入院患者数をこの数で割って、夜勤の必要人数を出します。')}</div>
+  <div class="card"><h2>勤務表の決まり</h2>${row('con','連続勤務の上限','日','これを超える勤務は、決まりに反する箇所として表示します。')}${row('nmax','夜勤の上限（1か月）','回','勤務表の案は、この回数までで組みます。')}${row('wmax','希望休の上限（1か月）','日','看護師が出せる希望休の日数です。')}</div>
+  <div class="card"><h2>重さの点数と、受け持ちの上限</h2><div class="kv" style="margin-top:10px"><span>重さ1〜4の点数</span><b>1点、2点、3点、5点</b><span>経験1年目の上限</span><b>7点</b><span>経験2〜3年目の上限</span><b>10点</b><span>経験4年目以上の上限</span><b>12点</b></div><p class="hint" style="margin-top:10px">夜勤の上限は、日勤の4倍にしています。この欄は試作では変えられません。</p></div>
+  <div class="card"><h2>バーの色</h2><div class="kv" style="margin-top:10px"><span>稼働率</span><b>85%未満は緑、85%以上は橙、95%以上は赤</b><span>重症者の割合</span><b>10%未満は緑、10%以上は橙、20%以上は赤</b><span>看護師の負担</span><b>上限の85%未満は緑、85%以上は橙、上限超えは赤</b></div></div>`}
+function vHome(){const rows=WARDS.map(w=>withW(w,()=>{const occ=patients.length,h4=patients.filter(p=>p.ac===4).length;let short=0;for(let d=1;d<=DAYS;d++){if(!N.some(n=>sc[n.id][d]))continue;if(cntDay(d,'日')<dayNeed(d)||cntDay(d,'夜')<nightNeed(d))short++}
+    return{f:w.f,occ,bn:beds.length,h4,dc:duty('day').length,dn:dayNeed(TODAY),nc:duty('night').length,nn:nightNeed(TODAY),dT:patients.filter(p=>p.dis===TODAY),dN:patients.filter(p=>p.dis===TODAY+1),aT:sched.filter(x=>x.day===TODAY),short}}));
+  const sum=k=>rows.reduce((a,r)=>a+(typeof r[k]==='number'?r[k]:r[k].length),0),occ=sum('occ'),bn=sum('bn'),h4=sum('h4'),dc=sum('dc'),dn=sum('dn'),lack=rows.filter(r=>r.dc<r.dn||r.nc<r.nn).length;
+  const tb=(hd,k,f)=>{const a=rows.flatMap(r=>r[k].map(x=>f(x,r)));return`<div class="scroll"><table class="ft"><thead><tr>${hd.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${a.length?a.join(''):`<tr><td colspan="${hd.length}" class="hint">なし</td></tr>`}</tbody></table></div>`},pl=p=>`<tr><td>${p.bed}</td><td><b>${h(p.name)}</b></td><td>${p.dept}</td><td>${p.age}歳</td></tr>`,ph=['ベッド','患者','診療科','年齢'];
+  return`<div class="ph"><div><h1>HOME</h1>${DT()}</div></div>
+  <div class="kpis">${kpi('beds','入院中',`${occ}<small>／${bn}床</small>`,`稼働 ${Math.round(occ/bn*100)}%`,lc(Math.round(occ/bn*100),85,95),`空きベッド ${bn-occ}床`)}${kpi('shift','今日の入退院',`${sum('aT')}<small>入院</small> ${sum('dT')}<small>退院</small>`,`明日の退院 ${sum('dN')}`,'neu','3つの階の合計')}${kpi('conf','重症者',`${h4}<small>人</small>`,`${occ?Math.round(h4/occ*100):0}%`,lc(occ?Math.round(h4/occ*100):0,10,20),'重さ4の患者の人数と割合')}${kpi('assign','日勤の人数',`${dc}<small>／必要${dn}人</small>`,lack?`${lack}つの階で不足`:'足りている',lack?'bad':'','3つの階の合計')}</div>
+  <div class="card"><h2>階ごとの状況</h2><div class="scroll"><table class="ft"><thead><tr><th>階</th><th>入院中</th><th>稼働率</th><th>重症者</th><th>日勤 配置／必要</th><th>夜勤 配置／必要</th><th>今日の退院</th><th>不足の日</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r.f}階</b></td><td>${r.occ}／${r.bn}</td><td>${cbar(Math.round(r.occ/r.bn*100)+'%',Math.round(r.occ/r.bn*100),85,95)}</td><td>${cbar(`${r.h4}人（${r.occ?Math.round(r.h4/r.occ*100):0}%）`,r.occ?Math.round(r.h4/r.occ*100):0,10,20)}</td><td><span class="st ${r.dc<r.dn?'bad':'ok'}">${r.dc}／${r.dn}${r.dc<r.dn?' 不足':''}</span></td><td><span class="st ${r.nc<r.nn?'bad':'ok'}">${r.nc}／${r.nn}${r.nc<r.nn?' 不足':''}</span></td><td>${r.dT.length}人</td><td>${r.short}日</td><td><button class="btn sm" data-a="open" data-v="${r.f}">病床を見る</button></td></tr>`).join('')}</tbody></table></div></div>
+  <div class="lists"><div class="card"><h2>今日の退院予定</h2>${tb(ph,'dT',pl)}</div><div class="card"><h2>明日の退院予定</h2>${tb(ph,'dN',pl)}</div><div class="card"><h2>今日の入院予定</h2>${(()=>{const m=new Map();rows.forEach(r=>r.aT.forEach(x=>m.set(x.dept,(m.get(x.dept)||0)+1)));const a=[...m].sort((x,y)=>y[1]-x[1]);return`<div class="scroll"><table class="ft"><thead><tr><th>診療科</th><th>人数</th></tr></thead><tbody>${a.length?a.map(([d,c])=>`<tr><td><b>${d}</b></td><td>${c}名</td></tr>`).join(''):'<tr><td colspan="2" class="hint">なし</td></tr>'}</tbody></table></div>`})()}</div></div>`}
+const V={home:vHome,beds:vBeds,assign:vAssign,shift:vShift,reg:vReg,wish:vWish,conf:vConf};
+const svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const IC={home:svg('M4 11l8-7 8 7v9h-5v-6H9v6H4z'),beds:svg('M3 19v-9m0 6h18v3m0-3v-2a3 3 0 0 0-3-3h-7v5M7 13a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z'),assign:svg('M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-6 8a6 6 0 0 1 12 0M16.5 11a2.5 2.5 0 1 0 0-5M21 19a5 5 0 0 0-3.5-4.8'),shift:svg('M4 7h16v13H4zM4 11h16M8 4v4m8-4v4'),conf:svg('M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6 2.1-2.1')};
+const TT={home:'HOME',beds:'病床管理',assign:'看護師配置',shift:'シフト管理',conf:'設定'},SL={日:'日勤',夜:'夜勤',明:'明け',休:'休み',有:'有休'};
+const kpi=(ic,l,v,chip,cc,foot)=>`<div class="kpi"><div class="kh"><span class="ki">${IC[ic]}</span>${l}<span class="kc ${cc}">${chip}</span></div><div class="kv2">${v}</div><div class="kf">${foot}</div></div>`;
+const lc=(p,a,b)=>p>=b?'bad':p>=a?'warn':'';
+const lv=(p,a,b)=>p>=b?['var(--bad)','高い']:p>=a?['var(--warn)','やや高い']:['var(--ok)','落ち着いている'];
+const mb=(l,p,t,a,b)=>{const [c,w]=lv(p,a,b);return`<div class="mb"><span>${l} <b>${p}%</b>${t}</span><div class="lb"><i style="width:${Math.min(100,p)}%;background:${c}"></i></div></div>`};
+const cbar=(t,p,a,b)=>`<div class="cb"><span>${t}</span><div class="lb"><i style="width:${Math.min(100,p)}%;background:${lv(p,a,b)[0]}"></i></div></div>`;
+const ZL=[.5,.75,1,1.25,1.5];
+const GN='美咲 陽子 由美 恵 直子 智子 彩 真由美 裕子 麻衣 千尋 香織 大輔 愛 久美子 沙織 翔太 明美 奈々 理恵 春香 和也 優子 綾香 瞳 典子 健太 さくら 美穂 早苗 加奈 純子'.split(' ');
+const full=n=>N[n].name+' '+GN[(n*5+S.fl*3)%GN.length];
+const AVB=['#F5D0C5','#D6E4F0','#DDEBD3','#F3E3B8','#E3D5EE','#F2D3DD'],AVH=['#2B2B33','#4A3728','#6B4A34','#1F1F24'];
+const avatar=(n,z=38)=>`<svg class="pf" width="${z}" height="${z}" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="${AVB[(n*7+S.fl)%6]}"/><path d="M5 41c1-9 7-13 15-13s14 4 15 13z" fill="#fff"/><rect x="17" y="22" width="6" height="8" rx="3" fill="#E8BC97"/><circle cx="20" cy="17" r="7.5" fill="#F1C9A5"/><path d="${n%3?'M11.2 21c-1.6-10 2.6-15 8.8-15s10.4 5 8.8 15c-.6-5.5-2.8-8.6-8.8-8.6s-8.2 3.100-8.800 8.600z':'M12.3 16.500c-.3-6.500 3-10 7.700-10s8 3.500 7.700 10c-2-3.300-4.200-4.500-7.700-4.500s-5.700 1.200-7.700 4.500z'}" fill="${AVH[(n*3+S.fl)%4]}"/></svg>`;
+const DT=x=>`<p class="hint dt">2026年12月1日（火）${x?'　'+S.fl+'階病棟':''}</p>`;
+const BK=(v,l)=>`<button class="btn sm" data-a="nav" data-v="${v}" style="align-self:flex-start">${l}に戻る</button>`;
+function render(){const keep={};app.querySelectorAll('[data-keep]').forEach(e=>keep[e.dataset.keep]=[e.scrollLeft,e.scrollTop]);
+  const cur={reg:'beds',wish:'shift'}[S.view]||S.view,mi=(k,l,c)=>`<button class="mi${cur===k?' on':''}" data-a="nav" data-v="${k}"${cur===k?' aria-current="page"':''}>${IC[k]}<span>${l}</span>${c!=null?`<span class="bd">${c}</span>`:''}</button>`;
+  app.innerHTML=`<aside class="side"><span class="brand">nasuri 配置</span><nav>${mi('home','HOME')}${mi('beds','病床管理')}${mi('assign','看護師配置')}${mi('shift','シフト管理')}<span class="sl">サポート</span>${mi('conf','設定')}</nav><span class="user su"><span class="av">師</span>看護師長</span></aside><main class="main">
+  
+  ${/ありません|までです/.test(S.msg)?`<div class="msg" role="status">${h(S.msg)}</div>`:''}${V[S.view]()}</main>`;
+  app.querySelectorAll('[data-keep]').forEach(e=>{const k=keep[e.dataset.keep];if(k){e.scrollLeft=k[0];e.scrollTop=k[1]}})}
+function place(p){const n=best(p,A.day,duty('day'),capS('day'),true);if(n!=null)A.day.set(p.id,n);const m=best(p,A.night,duty('night'),capS('night'),false);if(m!=null)A.night.set(p.id,m);return n}
+const act={
+  nav(d){S.view=d.v;S.sel=null;S.pick=null;S.cell=null;S.msg='';if(d.v==='reg')S.reg={step:1}},
+  bed(d){S.dd2=false;S.dd3=false;S.sel=S.sel===d.id?null:d.id},close(){S.dd2=false;S.dd3=false;S.sel=null},dd2(){S.dd2=!S.dd2;S.dd3=false},dd3(){S.dd3=!S.dd3;S.dd2=false},setn(d){const p=byBed(S.sel);if(p)A.day.set(p.id,+d.n);S.dd3=false},
+  ac(d){const p=byBed(S.sel);p.ac=+d.v;S.msg=`${p.name}さんの重さを${p.ac}に変えました。受け持ちの負担と、必要な人数に反映しています。`},
+  dis(d){const p=byBed(S.sel);p.dis=d.v==='none'?null:+d.v;S.dd2=false;S.msg=`${p.name}さんの退院予定を${p.dis==null?'未定':fmtw(p.dis)}に変えました。`},
+  out(){const p=byBed(S.sel);patients.splice(patients.indexOf(p),1);A.day.delete(p.id);A.night.delete(p.id);S.msg=`${p.name}さんを退院にしました。${S.sel}は空きになりました。`;S.sel=null},
+  regbed(d){S.view='reg';S.reg={step:1,bed:d.id};S.sel=null;S.msg=''},
+  shift(d){S.shift=d.v;S.pick=null;S.sdd=false},sdd(){S.sdd=!S.sdd},
+  auto(){auto(S.shift,null,S.shift==='day');S.pick=null;S.msg='受け持ちを割り振り直しました。重さの偏り、前日からの引き継ぎ、部屋のまとまりを見ています。'},
+  pick(d){S.pick=S.pick===+d.p?null:+d.p},
+  nclose(){S.nsel=null},unas(d){A[S.shift].delete(+d.p)},asg(d){A[S.shift].set(+d.p,S.nsel)},
+  to(d){if(!S.pick){S.nsel=S.nsel===+d.n?null:+d.n;return}const p=P(S.pick);A[S.shift].set(p.id,+d.n);S.msg=`${p.name}さんを${N[+d.n].name}さんの受け持ちに移しました。`;S.pick=null},
+  absent(d){const n=+d.n,sh=S.shift,ps=patients.filter(p=>A[sh].get(p.id)===n);AB.add(n);ps.forEach(p=>A[sh].delete(p.id));
+    ps.sort((a,b)=>W[b.ac]-W[a.ac]).forEach(p=>{const m=best(p,A[sh],duty(sh),capS(sh),false);if(m!=null)A[sh].set(p.id,m)});
+    S.msg=`${N[n].name}さんを欠勤にしました。受け持ちが変わったのは${ps.length}人で、ほかの${patients.length-ps.length}人はそのままです。`},
+  back(d){AB.delete(+d.n);S.msg=`${N[+d.n].name}さんを戻しました。「自動で割り振る」を押すと、受け持ちを組み直します。`},
+  emerg(){const b=beds.find(q=>!byBed(q));if(!b){S.msg='空きベッドがありません。';return}const p=mkP(b,pick(['男','女']),{ac:3,adm:TODAY,dis:null});patients.push(p);const n=place(p);
+    S.msg=`緊急入院を${b}に入れました（${p.name}さん、重さ3）。日勤の担当は${n!=null?N[n].name+'さん':'未定'}です。ほかの受け持ちは変えていません。`},
+  mdd(){S.mdd=!S.mdd},ym(d){S.ym=+d.v;S.mdd=false;S.cell=null},
+  gen(){gen(FIX+1);const v=viol();S.msg=`${FIX+1}日以降の勤務表の案をつくりました。足りない日と、決まりに反する箇所を下に出しています。`},
+  clear(){clearAfter();S.msg=`${FIX+1}日以降を消しました。`},
+  cell(d){S.cell={n:+d.n,d:+d.d}},closecell(){S.cell=null},
+  set(d){const c=S.cell;sc[c.n][c.d]=d.v;S.msg=`${N[c.n].name}さんの${fmt(c.d)}を変えました。`;if(c.d===TODAY&&MO===12){S.msg+=' 今日の受け持ちに影響します。'}},
+  shoot(){Object.assign(S.reg,{step:2,shot:true,name:PN[pni%PN.length],age:78,sex:'女',dept:DEPT[0]})},
+  noshoot(){Object.assign(S.reg,{step:2,shot:false,name:PN[pni%PN.length],age:70,sex:'男',dept:DEPT[0]})},
+  age(d){S.reg.age=Math.max(0,Math.min(110,S.reg.age+ +d.v))},rsex(d){S.reg.sex=d.v},rdept(d){S.reg.dept=d.v},bf(d){S.bf=d.v;S.sel=null},z(d){S.z=ZL[Math.max(0,Math.min(ZL.length-1,ZL.indexOf(S.z)+ +d.v))]},zt(){S.zo=!S.zo},zs(d){S.z=+d.v;S.zo=false},mx(d){const n=N[+d.n];n.max=Math.max(1,Math.min(12,n.max+ +d.v))},rdrop(d){const f=d.from!=null?P(d.from):null;if(d.pool){if(f)A.day.delete(f.id);return}const q=byBed(d.bed);if(!q||(f&&q.id===f.id))return;if(f)A.day.delete(f.id);A.day.set(q.id,d.n)},
+  adrop(d){const x=sched[d.s];if(!x||byBed(d.bed))return;const rm=d.bed.split('-')[0],mate=patients.find(q=>q.bed.split('-')[0]===rm);patients.push(mkP(d.bed,mate?mate.sex:pick(['男','女']),{name:x.name,age:x.age,dept:x.dept,ac:x.ac,adm:TODAY,dis:TODAY+x.los}));sched.splice(d.s,1)},
+  drop(d){const p=P(+d.p);if(p){A[S.shift].set(p.id,+d.n);S.pick=null}},ddt(){S.dd=!S.dd},fl(d){S.dd=false;setFloor(+d.v);S.sel=null;S.pick=null;S.cell=null;S.msg=''},open(d){setFloor(+d.v);S.view='beds';S.sel=null;S.msg=''},
+  cfg(d){const k=d.k,lim={pt:[5,14,.5],nr:[6,20,1],con:[3,7,1],nmax:[3,8,1],wmax:[1,6,1]}[k];CFG[k]=Math.max(lim[0],Math.min(lim[1],CFG[k]+ +d.v*lim[2]));S.msg='設定を変えました。必要な人数と、決まりの確認に反映しています。'},
+  rstep(d){S.reg.step=+d.v},rbed(d){S.reg.bed=d.v},rac(d){S.reg.ac=+d.v},rdis(d){S.reg.dis=+d.v},
+  rsave(){const r=S.reg;const p=mkP(r.bed,r.sex,{dept:r.dept,age:r.age,ac:r.ac,adm:TODAY,dis:r.dis?TODAY+r.dis:null});patients.push(p);const i=sched.findIndex(s=>s.day===TODAY);if(i>=0)sched.splice(i,1);const n=place(p);
+    S.view='beds';S.sel=r.bed;S.reg={step:1};S.msg=`${p.name}さんを${p.bed}に登録しました。日勤の担当は${n!=null?N[n].name+'さん':'未定'}です。`},
+  wish(d){const w=wish[S.me],k=+d.d;if(w.has(k))w.delete(k);else{if([...w].filter(x=>x>FIX).length>=CFG.wmax){S.msg=`希望休は${CFG.wmax}日までです。`;return}w.add(k)}S.msg=''}
+};
+['nav','shift','fl','absent'].forEach(k=>{const f=act[k];act[k]=d=>{S.nsel=null;return f(d)}});
+['gen','clear','set','wish'].forEach(k=>{const f=act[k];act[k]=d=>withM(()=>f(d))});
+app.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;const f=act[t.dataset.a];if(f){f(t.dataset);render()}});
+app.addEventListener('input',e=>{const t=e.target;if(t.dataset.c!=='memo')return;const p=byBed(S.sel);if(!p)return;p.memo=t.value;const b=[...app.querySelectorAll('.bed[data-id]')].find(x=>x.dataset.id===S.sel);if(b)b.classList.toggle('hm',!!t.value.trim())});
+app.addEventListener('change',e=>{const t=e.target;if(t.dataset.c==='move'&&t.value){const p=byBed(S.sel);p.bed=t.value;S.msg=`${p.name}さんを${t.value}に移しました。`;S.sel=t.value;render()}if(t.dataset.c==='me'){S.me=+t.value;render()}
+  if(t.dataset.c==='q'){const q=t.value.trim();if(!q)return;let p,n;for(const w of WARDS){p=w.patients.find(x=>x.name.includes(q));if(p){setFloor(w.f);break}}if(!p)for(const w of WARDS){n=w.N.find(x=>x.name.includes(q));if(n){setFloor(w.f);break}}
+    if(p){S.view='beds';S.bf='all';S.sel=p.bed;S.msg=`${p.name}さんは${p.bed}です。`}else if(n){S.msg=`${S.fl}階の${n.name}さん（経験${n.years}年）の今日の勤務は「${SL[sc[n.id][TODAY]]||'未定'}」です。`}else S.msg=`「${q}」は見つかりませんでした。`;render()}});
+let dg=null,sup=0;
+app.addEventListener('pointerdown',e=>{const v=e.target.closest('.pan');if(!v||e.pointerType==='touch'||e.button||e.target.closest('.mk[data-n]'))return;dg={v,x:e.clientX,y:e.clientY,l:v.scrollLeft,t:window.scrollY,m:false}});
+window.addEventListener('pointermove',e=>{if(!dg)return;const dx=e.clientX-dg.x,dy=e.clientY-dg.y;if(!dg.m&&Math.abs(dx)+Math.abs(dy)<6)return;dg.m=true;dg.v.classList.add('drag');dg.v.scrollLeft=dg.l-dx;window.scrollTo(0,dg.t-dy);e.preventDefault()});
+window.addEventListener('pointerup',()=>{if(dg){dg.v.classList.remove('drag');if(dg.m)sup=Date.now();dg=null}});
+app.addEventListener('click',e=>{if(Date.now()-sup<250){e.stopPropagation();e.preventDefault()}},true);
+app.addEventListener('dragstart',e=>{if(e.target.closest('.pan'))e.preventDefault()});
+let dc=null;const endDc=()=>{if(dc&&dc.g){dc.g.remove();document.body.classList.remove('dragging');if(dc.t)dc.t.classList.remove('drop')}dc=null};
+app.addEventListener('pointerdown',e=>{if(e.button)return;const c=e.target.closest('.chip[data-p]'),r=c?null:e.target.closest('.rs[data-n],.mk[data-n]'),a=c||r?null:e.target.closest('.as[data-s]');if(a)dc={k:'a',s:+a.dataset.s,x:e.clientX,y:e.clientY,m:false,g:null,t:null,label:a.querySelector('b').textContent};else if(c)dc={k:'p',p:+c.dataset.p,x:e.clientX,y:e.clientY,m:false,g:null,t:null,label:c.textContent};else if(r)dc={k:'n',n:+r.dataset.n,from:r.dataset.p!=null?+r.dataset.p:null,x:e.clientX,y:e.clientY,m:false,g:null,t:null,label:r.textContent}});
+window.addEventListener('pointermove',e=>{if(!dc)return;if(!dc.m){if(Math.abs(e.clientX-dc.x)+Math.abs(e.clientY-dc.y)<6)return;dc.m=true;dc.g=document.createElement('div');dc.g.className='ghost';dc.g.textContent=dc.label;document.body.append(dc.g);document.body.classList.add('dragging')}
+  if(dc.k!=='p'){if(e.clientY<70)window.scrollBy(0,-14);else if(e.clientY>innerHeight-70)window.scrollBy(0,14)}dc.g.style.left=e.clientX+'px';dc.g.style.top=e.clientY+'px';const el=document.elementFromPoint(e.clientX,e.clientY),t=el?el.closest(dc.k==='p'?'.nr[data-n]':dc.k==='a'?'.bed.empty[data-id]':'.bed[data-id]:not(.empty),.pool'):null;if(t!==dc.t){if(dc.t)dc.t.classList.remove('drop');if(t)t.classList.add('drop');dc.t=t}e.preventDefault()});
+window.addEventListener('pointerup',()=>{if(!dc)return;const d=dc,moved=d.m,t=d.t;endDc();if(!moved)return;sup=Date.now();if(t){if(d.k==='p')act.drop({p:d.p,n:t.dataset.n});else if(d.k==='a')act.adrop({s:d.s,bed:t.dataset.id});else act.rdrop({n:d.n,from:d.from,bed:t.dataset.id,pool:t.classList.contains('pool')});render()}});
+window.addEventListener('pointercancel',endDc);
+document.addEventListener('click',e=>{if((S.dd||S.zo||S.sdd||S.mdd)&&!e.target.closest('.dd')){S.dd=false;S.zo=false;S.sdd=false;S.mdd=false;render()}});
+window.__wb={S,WARDS,viol,dayNeed,nightNeed,cntDay,stats};
+render();
+})();
+</script>
+
+</body>
+</html>
